@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-47N93VC0CC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-47N93VC0CC');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pic2gif</title>
+<meta name="description" content="把幾張照片做成 GIF 動畫：調整速度、播放方式、裁切範圍和淡入淡出，全部在瀏覽器裡完成。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+  // apply the saved theme before first paint
+  try { var th = localStorage.getItem('pic2gif-theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}
+</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--logo)"/><g fill="none" stroke="var(--logo-in)" stroke-width="2.2"><rect x="7" y="11" width="13" height="10" rx="1.5"/><path d="M11 7.5h12.5a1.5 1.5 0 0 1 1.5 1.5v9"/></g><path d="M12 13.2v5.6l4.6-2.8z" fill="var(--logo-in)"/></svg>
+      <span class="brand-name">pic2gif</span>
+    </div>
+    <div class="top-right">
+      <a class="home-link" href="https://win-hs.github.io/portfolio/field-box/" data-i18n-label="home"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg>Field-Box</a>
+      <div class="seg lang" role="group" data-i18n-label="lang">
+        <button type="button" data-lang="zh">中</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="btn icon" id="themeBtn" data-i18n-label="theme">
+        <svg class="ic-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="viewer">
+      <div class="stage" id="stage">
+        <div class="start" id="start">
+          <div class="empty" id="dropBox" role="button" tabindex="0">
+            <strong data-i18n="drop.title"></strong>
+            <span data-i18n="drop.sub"></span>
+          </div>
+          <p class="notice" data-i18n="notice"></p>
+        </div>
+        <div class="frame" id="frame" hidden>
+          <canvas id="pv"></canvas>
+          <div class="overlay" id="overlay" hidden>
+            <div class="clip"><div class="cbox" id="cbox"></div></div>
+            <div class="hbox" id="hbox"><i class="h" data-h="nw"></i><i class="h" data-h="ne"></i><i class="h" data-h="sw"></i><i class="h" data-h="se"></i></div>
+          </div>
+        </div>
+        <div class="toast" id="toast" hidden></div>
+      </div>
+
+      <div class="bar" id="bar" hidden>
+        <div class="bar-play" id="barPlay">
+          <button type="button" class="btn icon" id="playBtn">
+            <svg class="ic-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <span class="count" id="count"></span>
+          <span class="grow"></span>
+          <button type="button" class="btn" id="cropBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
+            <span data-i18n="crop"></span>
+          </button>
+        </div>
+        <div class="bar-crop" id="barCrop" hidden>
+          <span class="bar-label" data-i18n="crop.ratio"></span>
+          <div class="seg" id="ratioSeg">
+            <button type="button" data-v="free" data-i18n="ratio.free"></button>
+            <button type="button" data-v="16:9">16:9</button>
+            <button type="button" data-v="1:1">1:1</button>
+          </div>
+          <span class="grow"></span>
+          <button type="button" class="btn" id="cropClear" data-i18n="crop.clear"></button>
+          <button type="button" class="btn primary" id="cropDone" data-i18n="crop.done"></button>
+        </div>
+      </div>
+
+      <div class="strip-wrap" id="stripWrap" hidden>
+        <div class="strip" id="strip"></div>
+        <p class="note" data-i18n="reorder"></p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple hidden>
+    </section>
+
+    <aside class="side">
+      <fieldset class="side-body" id="settings">
+        <div class="field">
+          <label class="field-label" for="hold"><span data-i18n="hold"></span><b id="holdOut"></b></label>
+          <input type="range" id="hold" min="0.1" max="3" step="0.1" value="0.5">
+          <p class="note" id="total"></p>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="mode"></span>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-v="loop" data-i18n="mode.loop"></button>
+            <button type="button" data-v="once" data-i18n="mode.once"></button>
+            <button type="button" data-v="pong" data-i18n="mode.pong"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="fade"><span data-i18n="fade"></span></label>
+          <div class="sub" id="fadeSub" hidden>
+            <label class="field-label" for="fadeSec"><span data-i18n="fadeSec"></span><b id="fadeOut"></b></label>
+            <input type="range" id="fadeSec" min="0.1" max="1" step="0.1" value="0.3">
+            <p class="note warn" data-i18n="fade.note"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="width"><span data-i18n="width"></span></label>
+          <select id="width">
+            <option value="480">480 px</option>
+            <option value="720" selected>720 px</option>
+            <option value="1080">1080 px</option>
+            <option value="0" data-i18n="width.orig"></option>
+          </select>
+          <p class="note" id="outSize"></p>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="fit"></span>
+          <div class="seg" id="fitSeg">
+            <button type="button" data-v="contain" data-i18n="fit.contain"></button>
+            <button type="button" data-v="cover" data-i18n="fit.cover"></button>
+          </div>
+        </div>
+      </fieldset>
+      <div class="side-foot">
+        <button type="button" class="btn primary make" id="makeBtn" data-i18n="make"></button>
+        <p class="note" id="status"></p>
+        <a class="btn dl" id="dlBtn" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          <span id="dlText"></span>
+        </a>
+      </div>
+    </aside>
+  </main>
+</div>
+</body>
+</html>
